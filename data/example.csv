@@ -1,0 +1,11 @@
+id,name,email,department,salary,city
+1,Alice Martin,alice@example.com,Engineering,85000,Paris
+2,Bob Dupont,bob@example.com,Marketing,62000,Lyon
+3,Claire Leroy,claire@example.com,Engineering,92000,Marseille
+4,David Chen,david@example.com,Sales,71000,Paris
+5,Eva Schmidt,eva@example.com,Engineering,88000,Bordeaux
+6,Frank Weber,frank@example.com,HR,58000,Toulouse
+7,Grace Kim,grace@example.com,Marketing,65000,Nice
+8,Hugo Bernard,hugo@example.com,Sales,73000,Paris
+9,Isabelle Roux,isabelle@example.com,Engineering,95000,Lyon
+10,Jean Moreau,jean@example.com,HR,61000,Lille

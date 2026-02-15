@@ -1,0 +1,19 @@
+[server]
+host = "127.0.0.1"
+port = 8080
+
+[[dataset]]
+name = "example"
+path = "data/example.csv"
+# Optional: force encoding ("utf-8" or "cp1252"). Default: auto-detect
+# encoding = "utf-8"
+# Optional: force delimiter ("," or ";"). Default: auto-detect
+# delimiter = ";"
+
+[[dataset]]
+name = "products"
+path = "data/products.csv"
+
+[[dataset]]
+name = "large_test"
+path = "data/large_test.csv"

@@ -1,0 +1,13 @@
+ref;nom;categorie;prix;stock;fournisseur
+PRD001;Clavier mécanique;Informatique;89.99;150;TechSupply
+PRD002;Souris ergonomique;Informatique;45.50;230;TechSupply
+PRD003;Écran 27 pouces;Informatique;349.00;45;DisplayCorp
+PRD004;Casque audio;Audio;129.00;88;SoundMax
+PRD005;Webcam HD;Informatique;65.00;120;TechSupply
+PRD006;Enceinte bluetooth;Audio;79.90;200;SoundMax
+PRD007;Hub USB-C;Accessoires;34.99;310;TechSupply
+PRD008;Tapis de souris XXL;Accessoires;24.50;500;GamerZone
+PRD009;Support écran;Mobilier;55.00;75;OfficePro
+PRD010;Lampe de bureau LED;Mobilier;42.00;160;OfficePro
+PRD011;Câble HDMI 2m;Accessoires;12.99;800;TechSupply
+PRD012;Micro USB;Audio;189.00;35;SoundMax

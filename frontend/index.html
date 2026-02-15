@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datalair</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #1a1a2e;
+  --surface: #16213e;
+  --surface-alt: #0f3460;
+  --border: #1a3a6a;
+  --text: #e0e0e0;
+  --text-muted: #8892a4;
+  --accent: #4ea8de;
+  --accent-hover: #72bfe8;
+  --success: #4caf50;
+  --row-hover: rgba(78, 168, 222, 0.08);
+  --stripe: rgba(255,255,255,0.02);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: "Cascadia Code", "Fira Code", "JetBrains Mono", monospace;
+  --radius: 6px;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* -- Header -- */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.header h1 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-stats {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.header-stats .stat-value {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+/* -- Controls -- */
+select, input[type="text"], input[type="search"] {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+  font-size: 13px;
+  font-family: var(--font);
+  outline: none;
+  transition: border-color 0.2s;
+}
+select:focus, input:focus {
+  border-color: var(--accent);
+}
+select { cursor: pointer; }
+
+button {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font);
+}
+button:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+button:active { transform: scale(0.97); }
+button.btn-reload { font-size: 12px; padding: 5px 10px; }
+
+/* -- Tabs -- */
+.tabs-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.tab {
+  padding: 10px 20px;
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tab:hover {
+  color: var(--text);
+  background: rgba(255,255,255,0.03);
+}
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.tab .tab-name {
+  font-weight: 500;
+}
+.tab .tab-badge {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: rgba(78, 168, 222, 0.15);
+  color: var(--accent);
+  font-family: var(--mono);
+}
+.tab.active .tab-badge {
+  background: rgba(78, 168, 222, 0.25);
+}
+.tab .tab-reload {
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: all 0.2s;
+  line-height: 1;
+}
+.tab:hover .tab-reload { opacity: 0.7; }
+.tab .tab-reload:hover {
+  opacity: 1;
+  color: var(--accent);
+  border-color: var(--border);
+  background: var(--surface-alt);
+}
+
+/* -- Main -- */
+.container {
+  max-width: 100%;
+  padding: 16px 24px;
+  flex: 1;
+}
+
+/* -- Info bar -- */
+.info-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.info-bar .stats span {
+  margin-right: 16px;
+}
+.info-bar .stats strong {
+  color: var(--text);
+}
+
+/* -- Search -- */
+.search-box {
+  position: relative;
+}
+.search-box input {
+  padding-left: 30px;
+  width: 260px;
+}
+.search-box::before {
+  content: "\1F50D";
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  opacity: 0.5;
+}
+
+/* -- Table -- */
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  table-layout: auto;
+}
+
+thead th {
+  background: var(--surface-alt);
+  color: var(--text);
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  user-select: none;
+  cursor: pointer;
+}
+thead th:hover { color: var(--accent); }
+thead th .sort-arrow {
+  margin-left: 4px;
+  font-size: 10px;
+  opacity: 0.4;
+}
+thead th .sort-arrow.active { opacity: 1; color: var(--accent); }
+
+/* Filter row */
+thead tr.filter-row th {
+  padding: 4px 6px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  cursor: default;
+}
+thead tr.filter-row input {
+  width: 100%;
+  padding: 4px 6px;
+  font-size: 12px;
+  font-family: var(--mono);
+}
+
+tbody tr { transition: background 0.15s; }
+tbody tr:nth-child(even) { background: var(--stripe); }
+tbody tr:hover { background: var(--row-hover); }
+tbody td {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  max-width: 400px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* -- Pagination -- */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pagination .pages {
+  display: flex;
+  gap: 4px;
+}
+.pagination button {
+  min-width: 32px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.pagination button.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.pagination button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.pagination select {
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+/* -- Loading -- */
+.loading {
+  text-align: center;
+  padding: 60px 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.loading::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* -- Empty / Error -- */
+.empty-state {
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--text-muted);
+}
+.empty-state h2 { font-size: 16px; margin-bottom: 8px; color: var(--text); }
+.empty-state p { font-size: 13px; }
+
+/* -- Toast -- */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--success);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s;
+  z-index: 100;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* -- Dataset info panel -- */
+.dataset-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.dataset-info:empty { display: none; }
+.dataset-info .info-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.dataset-info .info-label {
+  color: var(--text-muted);
+}
+.dataset-info .info-value {
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.dataset-info .info-separator {
+  color: var(--border);
+  margin: 0 2px;
+}
+
+/* -- Footer -- */
+.footer {
+  padding: 12px 24px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.footer a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.footer a:hover { text-decoration: underline; }
+.footer .sep { margin: 0 6px; opacity: 0.4; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Datalair</h1>
+    <div class="header-stats" id="header-stats"></div>
+  </div>
+  <div class="header-controls">
+    <button class="btn-reload" id="btn-reload-all" title="Reload all datasets from disk">Reload All</button>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="Search all columns...">
+    </div>
+  </div>
+</div>
+
+<div class="tabs-bar" id="tabs-bar"></div>
+
+<div class="container">
+  <div class="dataset-info" id="dataset-info"></div>
+
+  <div class="info-bar" id="info-bar">
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="table-wrapper">
+    <table id="data-table">
+      <thead id="table-head"></thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<div class="footer">
+  Powered by <a href="https://github.com/lithair/lithair" target="_blank">Lithair</a>
+  <span class="sep">|</span>
+  Created by <a href="https://github.com/lithair" target="_blank">Yoan Roblet</a>, Lithair author
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+const state = {
+  datasets: [],
+  globalStats: null,
+  current: null,
+  page: 1,
+  limit: 50,
+  sort: null,
+  order: 'asc',
+  search: '',
+  filters: {},
+  data: null,
+};
+
+// Per-dataset state persistence: { datasetName: { sort, order, search, filters, page, limit } }
+const tabStates = {};
+
+// ---------------------------------------------------------------------------
+// API
+// ---------------------------------------------------------------------------
+const api = {
+  async getDatasets() {
+    const r = await fetch('/api/datasets');
+    return r.json();
+  },
+  async queryDataset(name, params) {
+    const qs = new URLSearchParams();
+    qs.set('page', params.page);
+    qs.set('limit', params.limit);
+    if (params.sort) { qs.set('sort', params.sort); qs.set('order', params.order); }
+    if (params.search) qs.set('search', params.search);
+    for (const [col, val] of Object.entries(params.filters)) {
+      if (val) qs.set('filter_' + col, val);
+    }
+    const r = await fetch(`/api/datasets/${name}?${qs}`);
+    return r.json();
+  },
+  async reloadDataset(name) {
+    const r = await fetch(`/api/datasets/${name}/reload`, { method: 'POST' });
+    return r.json();
+  }
+};
+
+// ---------------------------------------------------------------------------
+// DOM refs
+// ---------------------------------------------------------------------------
+const $search = document.getElementById('global-search');
+const $thead = document.getElementById('table-head');
+const $tbody = document.getElementById('table-body');
+const $stats = document.getElementById('stats');
+const $pagination = document.getElementById('pagination');
+const $toast = document.getElementById('toast');
+const $headerStats = document.getElementById('header-stats');
+const $datasetInfo = document.getElementById('dataset-info');
+const $tabsBar = document.getElementById('tabs-bar');
+
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+// Track current columns to avoid unnecessary head rebuilds
+let currentColumns = [];
+
+function renderTabs() {
+  let html = '';
+  for (const ds of state.datasets) {
+    const active = ds.name === state.current ? ' active' : '';
+    const rows = ds.row_count.toLocaleString();
+    const mem = formatBytes(ds.memory_size_bytes);
+    html += `<div class="tab${active}" data-tab="${esc(ds.name)}">`;
+    html += `<span class="tab-name">${esc(ds.name)}</span>`;
+    html += `<span class="tab-badge">${rows} rows</span>`;
+    html += `<span class="tab-badge">${mem}</span>`;
+    html += `<button class="tab-reload" data-reload="${esc(ds.name)}" title="Reload ${esc(ds.name)} from disk">&#x21bb;</button>`;
+    html += `</div>`;
+  }
+  $tabsBar.innerHTML = html;
+
+  // Tab click handlers
+  $tabsBar.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', (e) => {
+      // Don't switch tab if the reload button was clicked
+      if (e.target.classList.contains('tab-reload')) return;
+      const name = tab.dataset.tab;
+      if (name === state.current) return;
+      switchDataset(name);
+    });
+  });
+
+  // Per-tab reload handlers
+  $tabsBar.querySelectorAll('.tab-reload').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const name = btn.dataset.reload;
+      btn.disabled = true;
+      btn.textContent = '...';
+      try {
+        const result = await api.reloadDataset(name);
+        toast(`Reloaded '${name}': ${result.rows} rows, ${result.columns} columns`);
+        if (name === state.current) currentColumns = [];
+        await loadDatasets();
+      } catch (err) {
+        toast(`Reload '${name}' failed: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '&#x21bb;';
+      }
+    });
+  });
+}
+
+function switchDataset(name) {
+  // Save current tab state before switching
+  if (state.current) {
+    tabStates[state.current] = {
+      sort: state.sort,
+      order: state.order,
+      search: state.search,
+      filters: { ...state.filters },
+      page: state.page,
+      limit: state.limit,
+    };
+  }
+
+  state.current = name;
+
+  // Restore saved state or use defaults
+  const saved = tabStates[name];
+  if (saved) {
+    state.sort = saved.sort;
+    state.order = saved.order;
+    state.search = saved.search;
+    state.filters = { ...saved.filters };
+    state.page = saved.page;
+    state.limit = saved.limit;
+  } else {
+    state.sort = null;
+    state.order = 'asc';
+    state.search = '';
+    state.filters = {};
+    state.page = 1;
+  }
+  $search.value = state.search;
+  currentColumns = [];
+
+  // Update tab active state without full rebuild
+  $tabsBar.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === name);
+  });
+
+  const currentDs = state.datasets.find(d => d.name === name);
+  renderDatasetInfo(currentDs);
+  loadData();
+}
+
+function renderHead(columns) {
+  const columnsChanged = columns.length !== currentColumns.length
+    || columns.some((c, i) => c !== currentColumns[i]);
+
+  if (columnsChanged) {
+    currentColumns = [...columns];
+
+    let headerHtml = '<tr>';
+    for (const col of columns) {
+      headerHtml += `<th data-col="${col}">${esc(col)} <span class="sort-arrow" data-sort-col="${col}"></span></th>`;
+    }
+    headerHtml += '</tr>';
+
+    let filterHtml = '<tr class="filter-row">';
+    for (const col of columns) {
+      const val = state.filters[col] || '';
+      filterHtml += `<th><input type="text" data-filter-col="${col}" placeholder="Filter..." value="${esc(val)}"></th>`;
+    }
+    filterHtml += '</tr>';
+
+    $thead.innerHTML = headerHtml + filterHtml;
+
+    $thead.querySelectorAll('tr:first-child th').forEach(th => {
+      th.addEventListener('click', () => {
+        const col = th.dataset.col;
+        if (state.sort === col) {
+          state.order = state.order === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sort = col;
+          state.order = 'asc';
+        }
+        state.page = 1;
+        loadData();
+      });
+    });
+
+    $thead.querySelectorAll('input[data-filter-col]').forEach(input => {
+      let timeout;
+      input.addEventListener('input', () => {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => {
+          state.filters[input.dataset.filterCol] = input.value;
+          state.page = 1;
+          loadData();
+        }, 300);
+      });
+    });
+  }
+
+  // Always update sort arrows
+  $thead.querySelectorAll('span[data-sort-col]').forEach(span => {
+    const col = span.dataset.sortCol;
+    const isSort = state.sort === col;
+    span.textContent = isSort ? (state.order === 'asc' ? '\u25B2' : '\u25BC') : '\u25B2';
+    span.className = 'sort-arrow' + (isSort ? ' active' : '');
+  });
+}
+
+function renderBody(rows) {
+  if (!rows.length) {
+    $tbody.innerHTML = '<tr><td colspan="999" style="text-align:center;padding:40px;color:var(--text-muted)">No matching rows</td></tr>';
+    return;
+  }
+  let html = '';
+  for (const row of rows) {
+    html += '<tr>';
+    for (const cell of row) {
+      html += `<td title="${esc(cell)}">${esc(cell)}</td>`;
+    }
+    html += '</tr>';
+  }
+  $tbody.innerHTML = html;
+}
+
+function renderStats(data) {
+  let html = '';
+  html += `<span>Total: <strong>${data.total.toLocaleString()}</strong> rows</span>`;
+  if (data.filtered !== data.total) {
+    html += `<span>Filtered: <strong>${data.filtered.toLocaleString()}</strong></span>`;
+  }
+  html += `<span>Columns: <strong>${data.columns.length}</strong></span>`;
+  const start = (data.page - 1) * data.limit + 1;
+  const end = Math.min(data.page * data.limit, data.filtered);
+  if (data.filtered > 0) {
+    html += `<span>Showing <strong>${start}-${end}</strong></span>`;
+  }
+  $stats.innerHTML = html;
+}
+
+function renderPagination(data) {
+  if (data.total_pages <= 1) {
+    $pagination.innerHTML = '';
+    return;
+  }
+
+  let html = '<div>';
+  html += `<select id="limit-select">`;
+  for (const n of [25, 50, 100, 250, 500]) {
+    html += `<option value="${n}" ${n === state.limit ? 'selected' : ''}>${n} rows</option>`;
+  }
+  html += '</select></div>';
+
+  html += '<div class="pages">';
+  html += `<button ${data.page <= 1 ? 'disabled' : ''} data-page="${data.page - 1}">&laquo;</button>`;
+
+  const maxButtons = 7;
+  let startPage = Math.max(1, data.page - Math.floor(maxButtons / 2));
+  let endPage = Math.min(data.total_pages, startPage + maxButtons - 1);
+  if (endPage - startPage < maxButtons - 1) {
+    startPage = Math.max(1, endPage - maxButtons + 1);
+  }
+
+  if (startPage > 1) {
+    html += `<button data-page="1">1</button>`;
+    if (startPage > 2) html += `<button disabled>...</button>`;
+  }
+  for (let p = startPage; p <= endPage; p++) {
+    html += `<button data-page="${p}" class="${p === data.page ? 'active' : ''}">${p}</button>`;
+  }
+  if (endPage < data.total_pages) {
+    if (endPage < data.total_pages - 1) html += `<button disabled>...</button>`;
+    html += `<button data-page="${data.total_pages}">${data.total_pages}</button>`;
+  }
+
+  html += `<button ${data.page >= data.total_pages ? 'disabled' : ''} data-page="${data.page + 1}">&raquo;</button>`;
+  html += '</div>';
+
+  html += `<div>Page ${data.page} of ${data.total_pages}</div>`;
+
+  $pagination.innerHTML = html;
+
+  $pagination.querySelectorAll('button[data-page]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.page = parseInt(btn.dataset.page);
+      loadData();
+    });
+  });
+
+  const limitSel = document.getElementById('limit-select');
+  if (limitSel) {
+    limitSel.addEventListener('change', () => {
+      state.limit = parseInt(limitSel.value);
+      state.page = 1;
+      loadData();
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Data loading
+// ---------------------------------------------------------------------------
+async function loadData() {
+  if (!state.current) return;
+  try {
+    state.data = await api.queryDataset(state.current, {
+      page: state.page,
+      limit: state.limit,
+      sort: state.sort,
+      order: state.order,
+      search: state.search,
+      filters: state.filters,
+    });
+    renderHead(state.data.columns);
+    renderBody(state.data.rows);
+    renderStats(state.data);
+    renderPagination(state.data);
+  } catch (e) {
+    $tbody.innerHTML = `<tr><td colspan="999" style="text-align:center;padding:40px;color:#e57373">Error: ${esc(e.message)}</td></tr>`;
+  }
+}
+
+async function loadDatasets() {
+  try {
+    const globalStats = await api.getDatasets();
+    state.datasets = globalStats.datasets || [];
+    state.globalStats = globalStats;
+
+    renderHeaderStats(globalStats);
+
+    if (!state.datasets.length) {
+      $tabsBar.innerHTML = '';
+      $tbody.innerHTML = '';
+      $thead.innerHTML = '';
+      $datasetInfo.innerHTML = '';
+      return;
+    }
+
+    // Preserve current selection if still valid
+    const prev = state.current;
+    if (!prev || !state.datasets.some(d => d.name === prev)) {
+      state.current = state.datasets[0].name;
+      state.sort = null;
+      state.order = 'asc';
+      state.search = '';
+      state.filters = {};
+      state.page = 1;
+    }
+
+    renderTabs();
+
+    const currentDs = state.datasets.find(d => d.name === state.current);
+    renderDatasetInfo(currentDs);
+
+    loadData();
+  } catch (e) {
+    $tabsBar.innerHTML = '<div class="tab active"><span class="tab-name">Connection error</span></div>';
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Events
+// ---------------------------------------------------------------------------
+let searchTimeout;
+$search.addEventListener('input', () => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    state.search = $search.value;
+    state.page = 1;
+    loadData();
+  }, 300);
+});
+
+const $reloadAll = document.getElementById('btn-reload-all');
+$reloadAll.addEventListener('click', async () => {
+  if (!state.datasets.length) return;
+  $reloadAll.disabled = true;
+  $reloadAll.textContent = 'Reloading...';
+  try {
+    const results = [];
+    for (const ds of state.datasets) {
+      const result = await api.reloadDataset(ds.name);
+      results.push(`${ds.name}: ${result.rows} rows`);
+    }
+    toast(`Reloaded all: ${results.join(', ')}`);
+    currentColumns = [];
+    await loadDatasets();
+  } catch (e) {
+    toast('Reload all failed: ' + e.message);
+  } finally {
+    $reloadAll.disabled = false;
+    $reloadAll.textContent = 'Reload All';
+  }
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+    e.preventDefault();
+    $search.focus();
+    $search.select();
+  }
+  if (e.key === 'Escape') {
+    $search.value = '';
+    state.search = '';
+    state.page = 1;
+    loadData();
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+function esc(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function toast(msg) {
+  $toast.textContent = msg;
+  $toast.classList.add('show');
+  setTimeout(() => $toast.classList.remove('show'), 3000);
+}
+
+function formatBytes(bytes) {
+  if (bytes == null) return '-';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let i = 0;
+  let val = bytes;
+  while (val >= 1024 && i < units.length - 1) { val /= 1024; i++; }
+  return i === 0 ? `${val} ${units[i]}` : `${val.toFixed(1)} ${units[i]}`;
+}
+
+function renderHeaderStats(globalStats) {
+  let html = '';
+  html += `<span><span class="stat-value">${globalStats.total_datasets}</span> dataset${globalStats.total_datasets > 1 ? 's' : ''}</span>`;
+  html += `<span><span class="stat-value">${globalStats.total_rows.toLocaleString()}</span> total rows</span>`;
+  html += `<span>Mem: <span class="stat-value">${formatBytes(globalStats.total_memory_bytes)}</span></span>`;
+  html += `<span>Disk: <span class="stat-value">${formatBytes(globalStats.total_file_size_bytes)}</span></span>`;
+  $headerStats.innerHTML = html;
+}
+
+function renderDatasetInfo(ds) {
+  if (!ds) { $datasetInfo.innerHTML = ''; return; }
+  const items = [
+    ['File', ds.file_path || '-'],
+    ['Disk', formatBytes(ds.file_size_bytes)],
+    ['Memory', formatBytes(ds.memory_size_bytes)],
+    ['Encoding', ds.encoding_detected],
+    ['Delimiter', ds.delimiter_detected === ',' ? 'comma' : ds.delimiter_detected === ';' ? 'semicolon' : ds.delimiter_detected],
+    ['File modified', ds.file_modified],
+    ['Loaded at', ds.loaded_at],
+    ['Load time', ds.load_duration_ms + 'ms'],
+  ];
+  $datasetInfo.innerHTML = items
+    .map(([label, value]) =>
+      `<span class="info-item"><span class="info-label">${label}:</span> <span class="info-value">${esc(value)}</span></span>`
+    )
+    .join('<span class="info-separator">|</span>');
+}
+
+// ---------------------------------------------------------------------------
+// Init
+// ---------------------------------------------------------------------------
+loadDatasets();
+</script>
+</body>
+</html>
